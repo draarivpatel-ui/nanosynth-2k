@@ -769,3 +769,10 @@ test('functional copy and controls meet legibility and touch floors', () => {
   assert.match(IDX, /\.stat\{[^}]*padding:6px 0/);
   assert.match(IDX, /button\{[^}]*min-height:24px/);
 });
+
+test('phase and amplitude controls for source B are captured in state', () => {
+  const fn = APP.slice(APP.indexOf('function readControls()'), APP.indexOf('function refreshLabels()'));
+  assert.match(fn, /sources\.map/);
+  assert.match(fn, /amplitude:\s*\$\('am'\)\.value/);
+  assert.match(fn, /phase:\s*\$\('ph'\)\.value/);
+});

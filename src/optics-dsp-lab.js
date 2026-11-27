@@ -391,12 +391,14 @@
     var i0 = Math.floor(tau);
     var frac = tau - i0;
     var s = 0;
+    var count = 0;
     for (var i = 0; i + i0 + 1 < n; i++) {
       var x1 = buf[i + i0] + (buf[i + i0 + 1] - buf[i + i0]) * frac;
       var d = buf[i] - x1;
       s += d * d;
+      count++;
     }
-    return s;
+    return count ? s / count : Infinity;
   }
 
   /* Autocorrelation pitch estimate in a window around the expected
@@ -454,7 +456,7 @@
   function normalizePreset(p) {
     var raw = null;
     if (typeof p === 'string') {
-      raw = OPTICS_PRESETS[p] || null;
+      raw = Object.prototype.hasOwnProperty.call(OPTICS_PRESETS, p) ? OPTICS_PRESETS[p] : null;
     } else if (p && typeof p === 'object' && !Array.isArray(p)) {
       raw = p;
     }
@@ -840,7 +842,7 @@
     var out = {};
     var used = 0;
     var has = Object.prototype.hasOwnProperty;
-    if (has.call(obj, 'p') && typeof obj.p === 'string' && OPTICS_PRESETS[obj.p]) {
+    if (has.call(obj, 'p') && typeof obj.p === 'string' && has.call(OPTICS_PRESETS, obj.p)) {
       out.p = obj.p; used++;
     }
     if (has.call(obj, 'm') && (obj.m === 'ks' || obj.m === 'fm')) {
@@ -901,11 +903,11 @@
   }
 
   function voiceToApp(voice) {
-    return VOICE_TO_APP[voice] || 'ks';
+    return Object.prototype.hasOwnProperty.call(VOICE_TO_APP, voice) ? VOICE_TO_APP[voice] : 'ks';
   }
 
   function voiceFromApp(mode) {
-    return APP_TO_VOICE[mode] || 'karplus-strong';
+    return Object.prototype.hasOwnProperty.call(APP_TO_VOICE, mode) ? APP_TO_VOICE[mode] : 'karplus-strong';
   }
 
   /* ---------- in-page deterministic self tests ---------- */

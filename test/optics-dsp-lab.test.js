@@ -1388,3 +1388,21 @@ test('batch4 csv guard covers invisible unicode prefixes and numeric negatives',
   }
   assert.ok(!String(L.csvCell(-12.5)).includes("'"));
 });
+
+test('pitch refinement never uses a zero-overlap fractional lag', () => {
+  const sr = 8000;
+  const n = 10;
+  const b = new Float64Array(n);
+  for (let i = 0; i < n; i++) b[i] = Math.sin(2 * Math.PI * 960 * i / sr);
+  const p = L.detectPitch(b, sr, 800);
+  assert.ok(p.refinedLag < n - 1, JSON.stringify(p));
+});
+
+test('bookmark preset names and voice maps reject inherited object properties', () => {
+  assert.equal(L.normalizeBookmark({ p: '__proto__' }), null);
+  assert.equal(L.normalizeBookmark({ p: 'constructor' }), null);
+  assert.equal(L.normalizePreset('__proto__'), null);
+  assert.equal(L.normalizePreset('constructor'), null);
+  assert.equal(L.voiceToApp('__proto__'), 'ks');
+  assert.equal(L.voiceFromApp('__proto__'), 'karplus-strong');
+});
