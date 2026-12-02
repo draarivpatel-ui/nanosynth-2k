@@ -4,7 +4,7 @@ A 2D wave interference optics bench and a Karplus-Strong / FM synthesizer that
 share one deterministic state. Plain HTML, CSS, and JavaScript, zero
 dependencies, no build step, no network calls.
 
-Live workbench: <https://aariv.me/nanosynth-2k/>
+Live workbench: <https://aariv.xyz/nanosynth-2k/>
 Repository: <https://github.com/draarivpatel-ui/nanosynth-2k>
 
 Audio is muted on load. No `AudioContext` is created until the user clicks the
