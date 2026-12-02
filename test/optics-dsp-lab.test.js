@@ -654,13 +654,23 @@ test('double-slit measured spacing is close to the young prediction', () => {
   assert.ok(ratio > 0.5 && ratio < 2, 'ratio ' + ratio);
 });
 
-test('young spacing of every preset matches the shared core formula', () => {
+test('young spacing of every preset uses the adjacent slit spacing', () => {
   for (const name of L.OPTICS_PRESET_NAMES) {
     const f = L.farFieldProfile(name);
     const p = L.OPTICS_PRESETS[name];
+    const adjacent = name === 'three-slit' ? 75 : p.slitSeparation;
+    assert.equal(f.effectiveSlitSpacing, adjacent);
     assert.ok(Math.abs(f.theoreticalSpacing -
-      N.fringeSpacing(p.wavelength, p.slitSeparation, p.screenDistance)) < 1e-9);
+      N.fringeSpacing(p.wavelength, adjacent, p.screenDistance)) < 1e-9);
   }
+});
+
+test('three-slit measured spacing tracks the adjacent slit prediction', () => {
+  const f = L.farFieldProfile('three-slit');
+  assert.equal(f.effectiveSlitSpacing, 75);
+  assert.ok(Math.abs(f.theoreticalSpacing - 320 / 3) < 1e-9);
+  const ratio = f.measuredSpacing / f.theoreticalSpacing;
+  assert.ok(ratio > 0.75 && ratio < 1.33, 'ratio ' + ratio);
 });
 
 test('farFieldProfile odd-ifies an even point count', () => {

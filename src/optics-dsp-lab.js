@@ -482,6 +482,29 @@
     };
   }
 
+  /* The spacing used by the grating equation is the spacing between
+     adjacent emitters in the sweep direction, not the outermost extent of
+     the array. For the presets these are the same in the two source and
+     quad benches, but a three slit bench has an extra emitter halfway
+     between the outer pair. Zero amplitude sources do not contribute. */
+  function effectiveSlitSpacing(sources, fallback) {
+    var ys = [];
+    for (var i = 0; i < sources.length; i++) {
+      var s = sources[i];
+      if (s && isFinite(s.y) && fin(s.amplitude, 0) > 0) ys.push(s.y);
+    }
+    ys.sort(function (a, b) { return a - b; });
+    var best = Infinity;
+    for (i = 0; i < ys.length; i++) {
+      for (var j = i + 1; j < ys.length; j++) {
+        var d = Math.abs(ys[j] - ys[i]);
+        if (d > 1e-9 && d < best) best = d;
+      }
+    }
+    if (best < Infinity) return best;
+    return fallback > 0 && isFinite(fallback) ? fallback : 1;
+  }
+
   /* Exact Fresnel phasor sum on a transverse detector line at
      x = screenDistance, sweeping y in [-span, span]. */
   function farFieldProfile(preset, opts) {
@@ -515,23 +538,33 @@
         minima.push({ x: xs[i], i: i, intensity: prof[i] });
       }
     }
+    /* Multi slit benches have dim secondary maxima between the principal
+       fringes. A spacing measurement that averages every local maximum
+       halves the answer for a three slit bench, so measure only the
+       dominant fringes when they are present. */
+    var dominantMaxima = maxima.filter(function (m) {
+      return max > 0 && m.intensity >= max * 0.5;
+    });
+    var spacingMaxima = dominantMaxima.length > 1 ? dominantMaxima : maxima;
     var measured = 0;
-    if (maxima.length > 1) {
+    if (spacingMaxima.length > 1) {
       var acc = 0;
-      for (i = 1; i < maxima.length; i++) acc += maxima[i].x - maxima[i - 1].x;
-      measured = acc / (maxima.length - 1);
+      for (i = 1; i < spacingMaxima.length; i++) acc += spacingMaxima[i].x - spacingMaxima[i - 1].x;
+      measured = acc / (spacingMaxima.length - 1);
     }
     var vis = (max + min) > 0 ? (max - min) / (max + min) : 0;
     var mid = (points - 1) / 2;
+    var gratingSpacing = effectiveSlitSpacing(p.sources, p.slitSeparation);
     return {
       preset: p.name, label: p.label,
       wavelength: p.wavelength, slitSeparation: p.slitSeparation,
+      effectiveSlitSpacing: gratingSpacing,
       screenDistance: p.screenDistance, spreading: spreading,
       points: points, span: span, xs: xs, profile: prof,
       max: max, min: min, mean: sum / points,
       centerIntensity: prof[mid],
       visibility: vis,
-      theoreticalSpacing: N.fringeSpacing(p.wavelength, p.slitSeparation, p.screenDistance),
+      theoreticalSpacing: N.fringeSpacing(p.wavelength, gratingSpacing, p.screenDistance),
       measuredSpacing: measured,
       maxima: maxima, minima: minima
     };
@@ -543,7 +576,8 @@
     if (!f) return null;
     return {
       preset: f.preset, label: f.label, wavelength: f.wavelength,
-      slitSeparation: f.slitSeparation, screenDistance: f.screenDistance,
+      slitSeparation: f.slitSeparation, effectiveSlitSpacing: f.effectiveSlitSpacing,
+      screenDistance: f.screenDistance,
       spreading: f.spreading, points: f.points, span: f.span,
       max: f.max, min: f.min, mean: f.mean,
       centerIntensity: f.centerIntensity, visibility: f.visibility,
@@ -946,8 +980,8 @@
       return ok('sha256 one million a KAT',
         eq(sha256(big), 'cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0'));
     });
-    t('young fringe spacing exactness', function () {
-      return ok('young fringe spacing exactness',
+    t('grating fringe spacing exactness', function () {
+      return ok('grating fringe spacing exactness',
         eq(N.fringeSpacing(18, 160, 400), 45));
     });
     t('antiphase central null', function () {

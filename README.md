@@ -49,7 +49,7 @@ node tools/generate_data_uri.js
 | `app.js` | Workbench controller, rendering, audio, and state UI |
 | `src/nanosynth.js` | Shared math core, usable in Node and the browser |
 | `src/optics-dsp-lab.js` | Optics fringe and harmonic spectrum lab: far-field profiles, radix-2 FFT, pitch tracking, SHA-256 audited exports, and the `#ns=` share codec |
-| `test/` | 417 `node --test` unit tests, including hostile-input hardening coverage |
+| `test/` | 419 `node --test` unit tests, including hostile-input hardening coverage |
 | `shrink.html` | Standalone sandbox, under 2,950 bytes |
 | `DATA_URI.txt` | Copyable `data:text/html,...` URI on its last line, under 3,072 bytes |
 | `tools/generate_data_uri.js` | Regenerates `DATA_URI.txt` deterministically |
@@ -62,9 +62,10 @@ Each source emits a sinusoid with amplitude falling as one over the square root
 of distance. The renderer sums every source as a complex phasor and maps the
 squared magnitude to color, which gives stable, time independent intensity
 fringes. The math core also exposes instantaneous superposition for the motion
-view, path difference, constructive and destructive fringe tests, and the Young
-double slit fringe spacing `lambda * L / d`. Presets cover a double slit, an
-antiphase pair, a quad array, and a three slit grating.
+view, path difference, constructive and destructive fringe tests, and the grating
+fringe spacing `lambda * L / d`, where `d` is the adjacent source spacing in the
+sweep direction. Presets cover a double slit, an antiphase pair, a quad array,
+and a three slit grating.
 
 ### Karplus-Strong and FM synthesis
 

@@ -767,7 +767,7 @@
     f.maxima.forEach(function (m) { probeAt(m, 'max'); });
     f.minima.forEach(function (m) { probeAt(m, 'min'); });
     labProbeNav(probes);
-    $('labProfileRead').textContent = 'Young spacing ' + f.theoreticalSpacing.toFixed(2) +
+    $('labProfileRead').textContent = 'Grating spacing ' + f.theoreticalSpacing.toFixed(2) +
       ' px, measured ' + (f.measuredSpacing ? f.measuredSpacing.toFixed(2) : 'n/a') +
       ' px, visibility ' + f.visibility.toFixed(4) +
       ', ' + f.maxima.length + ' maxima, ' + f.minima.length + ' minima';
