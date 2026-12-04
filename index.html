@@ -71,6 +71,14 @@
     border-radius:10px;margin:2px 3px 0 0;cursor:pointer}
   .pill:hover{border-color:var(--accent);color:var(--accent)}
   .note{font-size:12px;color:var(--dim)}
+  .judge-card{border-color:#2c6f68;background:linear-gradient(135deg,rgba(79,214,201,.08),rgba(255,179,71,.035)),var(--panel)}
+  .judge-problem{font-size:13px;color:var(--ink);margin:0 0 10px;max-width:72ch}
+  .judge-actions{margin:8px 0 10px}
+  #judgeDemo{font-weight:700;min-height:32px}
+  .judge-proof{background:var(--panel2);border:1px solid var(--line);border-radius:6px;
+    padding:8px 10px;margin-top:8px}
+  .judge-proof .stat span:last-child{text-align:right;margin-left:12px}
+  .judge-proof .verdict span:last-child{color:var(--accent2);font-weight:700}
   .kbd{background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:1px 4px}
   .wave{display:block;width:100%;height:64px;background:var(--panel2);
     border:1px solid var(--line);border-radius:4px;margin-top:8px}
@@ -132,6 +140,22 @@
 
 <main id="main">
   <section>
+    <div class="card judge-card" id="judgeCard">
+      <h2>Judge proof in one click</h2>
+      <p class="judge-problem">Students lose the physics and reviewers lose trust when wave optics and physical synthesis stay abstract black boxes; NanoSynth-2K computes interference visibility, fringe spacing, pitch, spectra, WAV bytes, and a verifiable digest locally.</p>
+      <div class="row judge-actions">
+        <button type="button" id="judgeDemo" class="primary">Run 30s Judge Demo</button>
+        <span class="note">Guided optics, synthesis, digest, and verdict. The demo never enables or plays audio.</span>
+      </div>
+      <div id="judgeProof" class="judge-proof" aria-live="polite">
+        <div class="stat"><span>Stage</span><span id="judgeStage">Ready</span></div>
+        <div class="stat"><span>Optics</span><span id="judgeOptics">Not run</span></div>
+        <div class="stat"><span>Audio</span><span id="judgeAudio">Not run</span></div>
+        <div class="stat"><span>Digest</span><span id="judgeDigest">Not run</span></div>
+        <div class="stat verdict"><span>Verdict</span><span id="judgeVerdict">Waiting for the button</span></div>
+      </div>
+    </div>
+
     <div class="card">
       <h2>Interference field</h2>
       <canvas id="field" width="400" height="240" tabindex="0" role="img"

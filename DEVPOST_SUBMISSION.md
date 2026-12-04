@@ -9,14 +9,13 @@ NanoSynth-2K is a zero-dependency browser instrument where wave interference opt
 - Live Demo: https://aariv.xyz/nanosynth-2k/
 - Repository: https://github.com/draarivpatel-ui/nanosynth-2k
 
-## 60-second judge demo script
+## 30-second judge demo script
 
-1. **0 to 10 seconds:** Open the live demo and click the `Young double slit` preset. Drag a glowing source in the interference field, then move `Wavelength`, `Phase B`, and `Amplitude B`. Point to `Pointer intensity`, `Path difference (A - B)`, and `Fringe verdict` updating immediately.
-2. **10 to 18 seconds:** Click `Quad array` and `Three slit`, change `Sources`, `Palette`, and `Field resolution`, then press `Play motion`. Reduced-motion users receive the stepwise motion alternative instead of continuous animation.
-3. **18 to 30 seconds:** Click `Audio: OFF` once to enable sound, choose `Karplus-Strong` or `FM` under `Voice`, adjust `Frequency`, `Note`, `String damping` or the FM controls, and press `Pluck / Play`. The waveform preview, `Peak / RMS`, detected period lag, and estimated pitch connect the optics lesson to sound. Click `Download WAV` for the synthesized output.
-4. **30 to 38 seconds:** Click `Copy state JSON` and `Copy standalone data URI`. Point to the canonical state hash and byte count, then open `shrink.html` and return to press `Verify byte budgets` for the tiny standalone build.
-5. **38 to 50 seconds:** In the optics and spectrum analysis lab choose a `Profile preset` such as `Double slit` or `Three slit`, adjust `Profile span`, and click `Recompute lab`. Click a comparator row or its `View` button to draw the far-field profile and harmonic spectrum; use `Apply` to send that preset and voice back to the bench.
-6. **50 to 60 seconds:** Click `Export JSON`, `Copy share link`, `Verify digest`, `Tamper demo`, and `Run lab self-tests`. The digest line proves one SHA-256 is shared across exports, the bookmark restores state without enabling audio, tampering is detected, and the self-test list is generated in page.
+1. **0 to 2 seconds:** Open the live demo and click the one-click `Run 30s Judge Demo` button above the interference field. Point out the problem statement and the polite live proof card; the demo creates no audio context.
+2. **2 to 10 seconds:** Watch the guided bench render the Young double slit and then the antiphase pair. The proof card fills in real computed visibility, theoretical spacing, and the center-null intensity instead of canned numbers.
+3. **10 to 15 seconds:** The three-slit grating renders next. Compare the measured fringe spacing with the theoretical grating spacing and read the computed percent error in the proof card.
+4. **15 to 25 seconds:** The same deterministic state drives the Karplus-Strong and FM synthesis engines. The waveform preview, pitch error in cents, RMS, spectral centroid, top peak, and WAV byte count update from the real buffers while audio output remains click gated.
+5. **25 to 30 seconds:** The comparator brief is re-rendered and digest-verified in the lab. Finish on the computed verdict in the proof card, then optionally scroll down to inspect the same digest in the export panel, run self-tests, or copy the share link.
 
 ## Inspiration
 

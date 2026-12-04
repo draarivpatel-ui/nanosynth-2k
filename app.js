@@ -1002,6 +1002,277 @@
     });
   }
 
+  /* ---------- 30 second judge demo ---------- */
+
+  var judgeResults = {};
+  var judgeTimers = [];
+  var judgeCountdown = null;
+
+  function judgeFmt(v, digits) {
+    return Number.isFinite(v) ? v.toFixed(digits) : '-';
+  }
+
+  function judgeSigned(v, digits) {
+    if (!Number.isFinite(v)) return '-';
+    return (v >= 0 ? '+' : '') + v.toFixed(digits);
+  }
+
+  function judgeSci(v) {
+    return Number.isFinite(v) ? v.toExponential(1) : '-';
+  }
+
+  function judgeSet(id, text) {
+    $(id).textContent = text;
+  }
+
+  function judgeScenarioOpts() {
+    return {
+      frequency: 220,
+      sampleRate: 22050,
+      duration: 0.4,
+      amplitude: 0.8,
+      damping: 0.996,
+      seed: 1337,
+      modRatio: 2,
+      modIndex: 3,
+      points: 401,
+      span: 300,
+      spreading: state.optics.spreading
+    };
+  }
+
+  function judgeClearTimers() {
+    judgeTimers.forEach(function (timer) { window.clearTimeout(timer); });
+    judgeTimers = [];
+    if (judgeCountdown) {
+      window.clearInterval(judgeCountdown);
+      judgeCountdown = null;
+    }
+  }
+
+  function judgeSchedule(ms, fn) {
+    judgeTimers.push(window.setTimeout(fn, ms));
+  }
+
+  function judgeResetButton() {
+    var button = $('judgeDemo');
+    button.disabled = false;
+    button.textContent = 'Run 30s Judge Demo';
+  }
+
+  function judgeFail(err) {
+    judgeClearTimers();
+    judgeSet('judgeStage', 'Demo stopped');
+    judgeSet('judgeVerdict', 'REVIEW: ' + (err && err.message ? err.message : 'engine error'));
+    judgeResetButton();
+  }
+
+  function judgeSafe(fn) {
+    return function () {
+      try { fn(); } catch (err) { judgeFail(err); }
+    };
+  }
+
+  function judgeBenchPreset(name) {
+    if (animTimer) {
+      clearInterval(animTimer);
+      animTimer = null;
+      $('animBtn').textContent = motionReduced() ? 'Step motion' : 'Play motion';
+      $('animBtn').setAttribute('aria-pressed', 'false');
+    }
+    applyPreset(name);
+    state = N.createState({
+      audioOn: audioOn,
+      sources: state.sources,
+      optics: {
+        wavelength: state.optics.wavelength,
+        spreading: 0.004,
+        time: 0
+      },
+      synth: state.synth,
+      view: state.view
+    });
+    pushControls();
+    refreshLabels();
+    refreshStatePanel();
+    drawField();
+    preview();
+    if (LAB) labInvalidate();
+  }
+
+  function judgeSynth(mode) {
+    var sy = Object.assign({}, state.synth);
+    sy.mode = mode;
+    sy.frequency = 220;
+    sy.midi = 57;
+    sy.amplitude = 0.8;
+    sy.damping = 0.996;
+    sy.seed = 1337;
+    sy.modRatio = 2;
+    sy.modIndex = 3;
+    sy.duration = 0.4;
+    sy.sampleRate = 22050;
+    state = N.createState({
+      audioOn: audioOn,
+      sources: state.sources,
+      optics: state.optics,
+      synth: sy,
+      view: state.view
+    });
+    pushControls();
+    refreshLabels();
+    refreshStatePanel();
+    drawField();
+    preview();
+    if (LAB) labInvalidate();
+  }
+
+  function judgeMeasureOptics(slot, preset, benchPreset) {
+    judgeBenchPreset(benchPreset);
+    var metrics = LAB.analyzeOptics(preset, judgeScenarioOpts());
+    judgeResults[slot] = metrics;
+    return metrics;
+  }
+
+  function judgeMeasureVoice(slot, voice, mode) {
+    judgeSynth(mode);
+    var metrics = LAB.analyzeVoice(voice, judgeScenarioOpts());
+    judgeResults[slot] = metrics;
+    return metrics;
+  }
+
+  function judgeSpacingError(metrics) {
+    if (!metrics || !metrics.measuredSpacing || !metrics.theoreticalSpacing) return Infinity;
+    return Math.abs(metrics.measuredSpacing - metrics.theoreticalSpacing) /
+      metrics.theoreticalSpacing * 100;
+  }
+
+  function judgeStageDoubleSlit() {
+    var m = judgeMeasureOptics('doubleSlit', 'double-slit', 'young');
+    judgeSet('judgeStage', '0 s: Young double slit rendered');
+    judgeSet('judgeOptics', 'visibility ' + judgeFmt(m.visibility, 4) +
+      ', spacing theory ' + judgeFmt(m.theoreticalSpacing, 2) + ' px');
+    judgeSet('judgeAudio', 'Waiting for synthesis');
+    judgeSet('judgeDigest', 'Waiting for comparator');
+    judgeSet('judgeVerdict', 'Measuring, no verdict yet');
+  }
+
+  function judgeStageAntiphase() {
+    var m = judgeMeasureOptics('antiphase', 'antiphase', 'antiphase');
+    judgeSet('judgeStage', '5 s: antiphase null rendered');
+    judgeSet('judgeOptics', 'center null ' + judgeSci(m.centerIntensity) +
+      ', visibility ' + judgeFmt(m.visibility, 4));
+  }
+
+  function judgeStageThreeSlit() {
+    var m = judgeMeasureOptics('threeSlit', 'three-slit', 'grating');
+    var err = judgeSpacingError(m);
+    judgeSet('judgeStage', '10 s: three slit grating rendered');
+    judgeSet('judgeOptics', 'spacing measured ' + judgeFmt(m.measuredSpacing, 2) +
+      ' px vs theory ' + judgeFmt(m.theoreticalSpacing, 2) +
+      ' px, err ' + judgeFmt(err, 1) + '%');
+  }
+
+  function judgeStageKarplus() {
+    var a = judgeMeasureVoice('karplus', 'karplus-strong', 'ks');
+    judgeSet('judgeStage', '15 s: Karplus-Strong voice computed');
+    judgeSet('judgeAudio', 'KS pitch ' + judgeFmt(a.pitch.estimateHz, 2) +
+      ' Hz, err ' + judgeSigned(a.pitch.errorCents, 1) +
+      ' c, RMS ' + judgeFmt(a.rms, 3));
+  }
+
+  function judgeStageFm() {
+    var a = judgeMeasureVoice('fm', 'fm-2op', 'fm');
+    var peak = a.spectrum.peaks.length ? a.spectrum.peaks[0] : null;
+    judgeSet('judgeStage', '20 s: FM voice computed');
+    judgeSet('judgeAudio', 'FM err ' + judgeSigned(a.pitch.errorCents, 1) +
+      ' c, centroid ' + judgeFmt(a.spectrum.centroidHz, 0) +
+      ' Hz, top ' + (peak ? judgeFmt(peak.db, 1) + ' dB' : '-'));
+  }
+
+  function judgeStageDigest() {
+    labInvalidate();
+    var data = labData();
+    var digest = LAB.briefDigest(data);
+    var exportText = LAB.exportJson(data);
+    var verification = LAB.verifyBrief(exportText);
+    judgeResults.digest = digest;
+    judgeResults.digestOk = verification.ok;
+    labRenderAll();
+    judgeSet('judgeStage', '25 s: digest-stamped comparator brief verified');
+    judgeSet('judgeDigest', (verification.ok ? 'verified ' : 'mismatch ') +
+      digest.slice(0, 16) + ', ' + new TextEncoder().encode(exportText).length + ' B');
+  }
+
+  function judgeFinish() {
+    var ds = judgeResults.doubleSlit || {};
+    var anti = judgeResults.antiphase || {};
+    var three = judgeResults.threeSlit || {};
+    var ks = judgeResults.karplus || {};
+    var fm = judgeResults.fm || {};
+    var spacingErr = judgeSpacingError(three);
+    var checks = [
+      ds.visibility > 0.9,
+      anti.centerIntensity < anti.max * 0.01,
+      spacingErr < 10,
+      !!(ks.pitch && Math.abs(ks.pitch.errorCents) < 25),
+      !!(fm.pitch && Math.abs(fm.pitch.errorCents) < 5),
+      !!(ks.wav && fm.wav && ks.wav.headerOk && fm.wav.headerOk && ks.wav.bytes === fm.wav.bytes),
+      judgeResults.digestOk === true
+    ];
+    var pass = 0;
+    checks.forEach(function (ok) { if (ok) pass++; });
+    judgeSet('judgeStage', '30 s: proof complete');
+    judgeSet('judgeOptics', 'visibility ' + judgeFmt(ds.visibility, 3) +
+      ', null ' + judgeSci(anti.centerIntensity) +
+      ', spacing err ' + judgeFmt(spacingErr, 1) + '%');
+    judgeSet('judgeAudio', 'KS ' + judgeSigned(ks.pitch && ks.pitch.errorCents, 1) +
+      ' c, FM ' + judgeSigned(fm.pitch && fm.pitch.errorCents, 1) +
+      ' c, WAV ' + (ks.wav ? String(ks.wav.bytes) : '-') + ' B');
+    judgeSet('judgeVerdict', (pass === checks.length ? 'PASS' : 'REVIEW') +
+      ' ' + pass + '/' + checks.length + ' computed checks');
+    judgeClearTimers();
+    judgeResetButton();
+  }
+
+  function runJudgeDemo() {
+    if (!LAB) {
+      judgeSet('judgeStage', 'Unavailable');
+      judgeSet('judgeVerdict', 'REVIEW: lab module did not load');
+      return;
+    }
+    var button = $('judgeDemo');
+    if (button.disabled) return;
+    judgeClearTimers();
+    judgeResults = {};
+    button.disabled = true;
+    button.textContent = 'Demo running, 30s left';
+    judgeSet('judgeStage', 'Starting real engine demo');
+    judgeSet('judgeOptics', 'Measuring');
+    judgeSet('judgeAudio', 'Measuring');
+    judgeSet('judgeDigest', 'Measuring');
+    judgeSet('judgeVerdict', 'Measuring, no verdict yet');
+    var started = Date.now();
+    judgeCountdown = window.setInterval(function () {
+      var left = Math.max(0, 30 - Math.floor((Date.now() - started) / 1000));
+      button.textContent = left > 0 ? 'Demo running, ' + left + 's left' : 'Finishing demo';
+    }, 1000);
+    try {
+      judgeStageDoubleSlit();
+    } catch (err) {
+      judgeFail(err);
+      return;
+    }
+    judgeSchedule(5000, judgeSafe(judgeStageAntiphase));
+    judgeSchedule(10000, judgeSafe(judgeStageThreeSlit));
+    judgeSchedule(15000, judgeSafe(judgeStageKarplus));
+    judgeSchedule(20000, judgeSafe(judgeStageFm));
+    judgeSchedule(25000, judgeSafe(judgeStageDigest));
+    judgeSchedule(30000, judgeSafe(judgeFinish));
+  }
+
+  $('judgeDemo').addEventListener('click', runJudgeDemo);
+
   /* ---------- Boot ---------- */
 
   restoreFromHash();
