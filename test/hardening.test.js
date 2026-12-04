@@ -291,7 +291,8 @@ test('index.html declares a restrictive content security policy', () => {
 test('index.html never loads remote resources', () => {
   // The social preview image is named by its first-party absolute URL because link
   // crawlers need one; the page itself never requests it.
-  const scrubbed = IDX.split('https://aariv.xyz/nanosynth-2k/docs/og-preview.png').join('');
+  const firstPartySocialUrlTags = /<meta\s+(?:property="og:(?:image|url)"|name="twitter:image")\s+content="https:\/\/aariv\.xyz\/nanosynth-2k(?:\/[^"]*)?">/g;
+  const scrubbed = IDX.replace(firstPartySocialUrlTags, '');
   const urls = scrubbed.match(/https?:\/\/[^"'\s<>)]+/g) || [];
   assert.equal(urls.length, 0, 'remote url found: ' + urls.join(','));
 });
