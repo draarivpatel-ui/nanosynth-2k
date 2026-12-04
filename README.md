@@ -6,6 +6,7 @@ dependencies, no build step, no network calls.
 
 Live workbench: <https://aariv.xyz/nanosynth-2k/>
 Repository: <https://github.com/draarivpatel-ui/nanosynth-2k>
+Devpost submission: [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
 
 Audio is muted on load. No `AudioContext` is created until the user clicks the
 audio toggle. There is no autoplay of any kind.
@@ -25,7 +26,7 @@ waveform.
 ```bash
 git clone https://github.com/draarivpatel-ui/nanosynth-2k.git
 cd nanosynth-2k
-node --test test/nanosynth.test.js
+node --test
 ```
 
 Open `index.html` directly in a modern browser, or serve the folder:
